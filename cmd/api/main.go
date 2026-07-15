@@ -16,6 +16,7 @@ import (
 	"github.com/AlanDanielGP/wind-orders-api/internal/adapters/security"
 	"github.com/AlanDanielGP/wind-orders-api/internal/config"
 	graph "github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql"
+	requestloader "github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/dataloader"
 	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/generated"
 	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/middleware"
 	"github.com/AlanDanielGP/wind-orders-api/internal/usecase"
@@ -62,8 +63,6 @@ func run(ctx context.Context) error {
 		Auth:     usecase.NewAuthUseCase(userRepository, passwordHasher, tokenService, time.Now),
 		Products: usecase.NewProductUseCase(productRepository),
 		Orders:   usecase.NewOrderUseCase(orderRepository),
-		Users:    userRepository,
-		Catalog:  productRepository,
 	}
 	graphqlServer := handler.NewDefaultServer(generated.NewExecutableSchema(generated.Config{
 		Resolvers: resolver,
@@ -72,7 +71,8 @@ func run(ctx context.Context) error {
 
 	mux := http.NewServeMux()
 	mux.Handle("/", playground.Handler("Wind Orders GraphQL", "/query"))
-	mux.Handle("/query", middleware.Authentication(tokenService)(graphqlServer))
+	graphqlHandler := requestloader.Middleware(userRepository, productRepository)(graphqlServer)
+	mux.Handle("/query", middleware.Authentication(tokenService)(graphqlHandler))
 	mux.HandleFunc("/healthz", func(response http.ResponseWriter, request *http.Request) {
 		healthContext, cancel := context.WithTimeout(request.Context(), 2*time.Second)
 		defer cancel()

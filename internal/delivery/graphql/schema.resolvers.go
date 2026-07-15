@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 
+	requestloader "github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/dataloader"
 	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/generated"
 	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/middleware"
 	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/model"
@@ -74,7 +75,11 @@ func (r *mutationResolver) CancelOrder(ctx context.Context, id string) (*view.Or
 }
 
 func (r *orderResolver) User(ctx context.Context, obj *view.Order) (*model.User, error) {
-	user, err := r.Users.FindByID(ctx, obj.UserID)
+	loaders, err := requestloader.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	user, err := loaders.Users.Load(ctx, obj.UserID)()
 	if err != nil {
 		return nil, err
 	}
@@ -82,7 +87,11 @@ func (r *orderResolver) User(ctx context.Context, obj *view.Order) (*model.User,
 }
 
 func (r *orderItemResolver) Product(ctx context.Context, obj *view.OrderItem) (*model.Product, error) {
-	product, err := r.Catalog.FindByID(ctx, obj.ProductID)
+	loaders, err := requestloader.FromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	product, err := loaders.Products.Load(ctx, obj.ProductID)()
 	if err != nil {
 		return nil, err
 	}
