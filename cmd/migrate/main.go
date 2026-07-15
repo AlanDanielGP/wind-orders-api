@@ -31,7 +31,11 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
-	defer database.Close()
+	defer func() {
+		if closeErr := database.Close(); closeErr != nil {
+			log.Printf("close migration database connection: %v", closeErr)
+		}
+	}()
 	if err := database.Ping(); err != nil {
 		return fmt.Errorf("ping database: %w", err)
 	}
