@@ -1,5 +1,14 @@
 package graphql
 
-// Resolver contains the dependencies used by GraphQL resolvers. Dependencies
-// are added as each application capability is wired.
-type Resolver struct{}
+import (
+	"github.com/AlanDanielGP/wind-orders-api/internal/domain"
+	"github.com/AlanDanielGP/wind-orders-api/internal/usecase"
+)
+
+type Resolver struct {
+	Auth     *usecase.AuthUseCase
+	Products *usecase.ProductUseCase
+	Orders   *usecase.OrderUseCase
+	Users    domain.UserRepository
+	Catalog  domain.ProductRepository
+}

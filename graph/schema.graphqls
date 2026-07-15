@@ -1,4 +1,97 @@
-type Query {
-  health: String!
+scalar Time
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
 }
 
+type User {
+  id: ID!
+  email: String!
+  createdAt: Time!
+}
+
+type Product {
+  id: ID!
+  name: String!
+  price: Float!
+  stock: Int!
+}
+
+type Order {
+  id: ID!
+  user: User!
+  items: [OrderItem!]!
+  total: Float!
+  status: OrderStatus!
+  createdAt: Time!
+}
+
+type OrderItem {
+  product: Product!
+  quantity: Int!
+  unitPrice: Float!
+}
+
+type PageInfo {
+  page: Int!
+  pageSize: Int!
+  totalCount: Int!
+  totalPages: Int!
+}
+
+type ProductPage {
+  nodes: [Product!]!
+  pageInfo: PageInfo!
+}
+
+type OrderPage {
+  nodes: [Order!]!
+  pageInfo: PageInfo!
+}
+
+type AuthPayload {
+  token: String!
+  expiresAt: Time!
+  user: User!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input ProductFilter {
+  name: String
+  minPrice: Float
+  maxPrice: Float
+}
+
+input OrderItemInput {
+  productId: ID!
+  quantity: Int!
+}
+
+input CreateOrderInput {
+  items: [OrderItemInput!]!
+}
+
+type Query {
+  products(filter: ProductFilter, page: Int! = 1, pageSize: Int! = 20): ProductPage!
+  product(id: ID!): Product!
+  myOrders(page: Int! = 1, pageSize: Int! = 20): OrderPage!
+  order(id: ID!): Order!
+}
+
+type Mutation {
+  register(input: RegisterInput!): AuthPayload!
+  login(input: LoginInput!): AuthPayload!
+  createOrder(input: CreateOrderInput!): Order!
+  cancelOrder(id: ID!): Order!
+}

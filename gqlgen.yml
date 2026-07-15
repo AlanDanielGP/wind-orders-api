@@ -16,3 +16,19 @@ resolver:
   filename_template: "{name}.resolvers.go"
   preserve_resolver: true
 
+models:
+  Order:
+    model:
+      - github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/view.Order
+    fields:
+      user:
+        resolver: true
+  OrderItem:
+    model:
+      - github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/view.OrderItem
+    fields:
+      product:
+        resolver: true
+  OrderStatus:
+    model:
+      - github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/view.OrderStatus

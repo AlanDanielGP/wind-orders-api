@@ -2,5 +2,75 @@
 
 package model
 
+import (
+	"time"
+
+	"github.com/AlanDanielGP/wind-orders-api/internal/delivery/graphql/view"
+)
+
+type AuthPayload struct {
+	Token     string    `json:"token"`
+	ExpiresAt time.Time `json:"expiresAt"`
+	User      *User     `json:"user"`
+}
+
+type CreateOrderInput struct {
+	Items []*OrderItemInput `json:"items"`
+}
+
+type LoginInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type Mutation struct {
+}
+
+type OrderItemInput struct {
+	ProductID string `json:"productId"`
+	Quantity  int    `json:"quantity"`
+}
+
+type OrderPage struct {
+	Nodes    []*view.Order `json:"nodes"`
+	PageInfo *PageInfo     `json:"pageInfo"`
+}
+
+type PageInfo struct {
+	Page       int `json:"page"`
+	PageSize   int `json:"pageSize"`
+	TotalCount int `json:"totalCount"`
+	TotalPages int `json:"totalPages"`
+}
+
+type Product struct {
+	ID    string  `json:"id"`
+	Name  string  `json:"name"`
+	Price float64 `json:"price"`
+	Stock int     `json:"stock"`
+}
+
+type ProductFilter struct {
+	Name     *string  `json:"name,omitempty"`
+	MinPrice *float64 `json:"minPrice,omitempty"`
+	MaxPrice *float64 `json:"maxPrice,omitempty"`
+}
+
+type ProductPage struct {
+	Nodes    []*Product `json:"nodes"`
+	PageInfo *PageInfo  `json:"pageInfo"`
+}
+
 type Query struct {
+}
+
+type RegisterInput struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type User struct {
+	ID        string    `json:"id"`
+	Email     string    `json:"email"`
+	CreatedAt time.Time `json:"createdAt"`
 }
